@@ -1,4 +1,5 @@
 
+
 package com.example.reeltimechecker
 
 import android.os.Bundle
@@ -27,17 +28,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ReelTimeApp() {
+
     var instagram by remember { mutableStateOf(0) }
     var youtube by remember { mutableStateOf(0) }
     var facebook by remember { mutableStateOf(0) }
 
     val total = instagram + youtube + facebook
     val limit = 30
+    val remaining = (limit - total).coerceAtLeast(0)
     val progress = (total.toFloat() / limit).coerceIn(0f, 1f)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color(0xFFF3F4F6)
+        color = Color(0xFFF1F5F9)
     ) {
         Column(
             modifier = Modifier
@@ -45,9 +48,11 @@ fun ReelTimeApp() {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             Text(
-                "Reel Time Checker",
-                style = MaterialTheme.typography.headlineMedium
+                "🎬 Reel Time Checker",
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color(0xFF172554)
             )
 
             Card(
@@ -61,35 +66,47 @@ fun ReelTimeApp() {
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
                     Text(
                         "Today's Screen Time",
                         color = Color.White
                     )
 
                     Text(
-                        "$total / $limit Minutes",
+                        "$total Minutes",
                         color = Color.White,
                         style = MaterialTheme.typography.headlineLarge
                     )
 
                     LinearProgressIndicator(
-                        progress = progress,
+                        progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFF22C55E)
+                        color = Color(0xFF22C55E),
+                        trackColor = Color.Gray
+                    )
+
+                    Text(
+                        "Daily Limit: $limit Minutes",
+                        color = Color.White
+                    )
+
+                    Text(
+                        "Remaining: $remaining Minutes",
+                        color = Color(0xFF86EFAC)
                     )
 
                     Text(
                         if (total >= limit)
-                            "Daily limit reached!"
+                            "⚠️ Daily limit reached!"
                         else
-                            "You are within your daily limit.",
+                            "✅ You are within your daily limit.",
                         color = Color.White
                     )
                 }
             }
 
             Text(
-                "Tracked Applications",
+                "📱 Tracked Applications",
                 style = MaterialTheme.typography.titleLarge
             )
 
@@ -105,8 +122,22 @@ fun ReelTimeApp() {
                 facebook = it
             }
 
+            Button(
+                onClick = {
+                    instagram = 0
+                    youtube = 0
+                    facebook = 0
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFDC2626)
+                )
+            ) {
+                Text("Reset All")
+            }
+
             Text(
-                "Demo counters: Real usage tracking is not enabled yet.",
+                "Stay focused. Control your screen time!",
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -126,9 +157,10 @@ fun AppCounter(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -136,13 +168,26 @@ fun AppCounter(
                     name,
                     style = MaterialTheme.typography.titleMedium
                 )
+
                 Text("$minutes minutes")
             }
 
-            Button(
-                onClick = { onChange(minutes + 5) }
+            OutlinedButton(
+                onClick = {
+                    onChange((minutes - 5).coerceAtLeast(0))
+                }
             ) {
-                Text("+5 min")
+                Text("-5")
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+
+            Button(
+                onClick = {
+                    onChange(minutes + 5)
+                }
+            ) {
+                Text("+5")
             }
         }
     }
