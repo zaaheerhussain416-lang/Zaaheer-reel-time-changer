@@ -1,23 +1,25 @@
 
-
 package com.example.reeltimechecker
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
             MaterialTheme {
                 ReelTimeApp()
@@ -45,81 +47,126 @@ fun ReelTimeApp() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
 
             Text(
-                "🎬 Reel Time Checker",
+                "REEL TIME",
+                fontSize = 14.sp,
+                color = Color(0xFF64748B)
+            )
+
+            Text(
+                "Stay in Control 👋",
                 style = MaterialTheme.typography.headlineMedium,
                 color = Color(0xFF172554)
             )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = Color(0xFF172554)
                 )
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
 
                     Text(
-                        "Today's Screen Time",
-                        color = Color.White
+                        "TODAY'S SCREEN TIME",
+                        color = Color.LightGray
                     )
 
                     Text(
-                        "$total Minutes",
+                        "$total min",
                         color = Color.White,
                         style = MaterialTheme.typography.headlineLarge
                     )
 
                     LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
+                        progress = progress,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(9.dp),
                         color = Color(0xFF22C55E),
-                        trackColor = Color.Gray
+                        trackColor = Color(0xFF475569)
                     )
 
-                    Text(
-                        "Daily Limit: $limit Minutes",
-                        color = Color.White
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "Goal: $limit min",
+                            color = Color.White
+                        )
 
-                    Text(
-                        "Remaining: $remaining Minutes",
-                        color = Color(0xFF86EFAC)
-                    )
+                        Text(
+                            "$remaining min left",
+                            color = Color(0xFF86EFAC)
+                        )
+                    }
 
                     Text(
                         if (total >= limit)
-                            "⚠️ Daily limit reached!"
+                            "⚠ Daily goal reached!"
                         else
-                            "✅ You are within your daily limit.",
-                        color = Color.White
-                    )
+                            "✨ Keep your screen time healthy!"
+                    , color = Color.White)
                 }
             }
 
             Text(
-                "📱 Tracked Applications",
-                style = MaterialTheme.typography.titleLarge
+                "Your Applications",
+                style = MaterialTheme.typography.titleLarge,
+                color = Color(0xFF172554)
             )
 
-            AppCounter("Instagram", instagram) {
+            AppCounter(
+                "Instagram",
+                instagram,
+                Color(0xFFE1306C)
+            ) {
                 instagram = it
             }
 
-            AppCounter("YouTube", youtube) {
+            AppCounter(
+                "YouTube",
+                youtube,
+                Color(0xFFFF0000)
+            ) {
                 youtube = it
             }
 
-            AppCounter("Facebook", facebook) {
+            AppCounter(
+                "Facebook",
+                facebook,
+                Color(0xFF1877F2)
+            ) {
                 facebook = it
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "Usage Summary",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text("Total: $total minutes")
+                    Text("Daily goal: $limit minutes")
+                    Text("Used: ${(progress * 100).toInt()}%")
+                }
             }
 
             Button(
@@ -129,16 +176,24 @@ fun ReelTimeApp() {
                     facebook = 0
                 },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFDC2626)
                 )
             ) {
-                Text("Reset All")
+                Text("RESET ALL")
             }
 
             Text(
-                "Stay focused. Control your screen time!",
-                style = MaterialTheme.typography.bodySmall
+                "Take a break. Enjoy real life! ❤️",
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                color = Color.Gray
+            )
+
+            Text(
+                "Demo counters only. Automatic phone usage tracking is not enabled.",
+                fontSize = 11.sp,
+                color = Color.Gray
             )
         }
     }
@@ -148,47 +203,71 @@ fun ReelTimeApp() {
 fun AppCounter(
     name: String,
     minutes: Int,
+    appColor: Color,
     onChange: (Int) -> Unit
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
 
-            Column(
-                modifier = Modifier.weight(1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    name,
-                    style = MaterialTheme.typography.titleMedium
-                )
 
-                Text("$minutes minutes")
-            }
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-            OutlinedButton(
-                onClick = {
-                    onChange((minutes - 5).coerceAtLeast(0))
+                    Text(
+                        "$minutes minutes",
+                        color = Color.Gray
+                    )
                 }
-            ) {
-                Text("-5")
-            }
 
-            Spacer(modifier = Modifier.width(6.dp))
-
-            Button(
-                onClick = {
-                    onChange(minutes + 5)
+                OutlinedButton(
+                    onClick = {
+                        onChange((minutes - 5).coerceAtLeast(0))
+                    }
+                ) {
+                    Text("-5")
                 }
-            ) {
-                Text("+5")
+
+                Spacer(modifier = Modifier.width(5.dp))
+
+                Button(
+                    onClick = {
+                        onChange(minutes + 5)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = appColor
+                    )
+                ) {
+                    Text("+5")
+                }
             }
+
+            LinearProgressIndicator(
+                progress = (minutes / 30f).coerceIn(0f, 1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp),
+                color = appColor
+            )
         }
     }
 }
